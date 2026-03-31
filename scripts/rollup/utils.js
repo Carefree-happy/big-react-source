@@ -25,6 +25,9 @@ export function getPackageJSON(pkgName){
 export function getBaseRollupPlugins({
     typescript = {}
 } = {}){
-    console.log('cjs', [cjs(), ts(typescript)])
-    return [cjs(), ts(typescript)]
+    const tsConfig = {
+        jsx: 'preserve',
+        ...typescript
+    };
+    return [cjs(), ts(tsConfig)]
 }

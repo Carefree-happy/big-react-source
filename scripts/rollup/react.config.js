@@ -40,7 +40,7 @@ export default [
             // jsx-runtime
             {
                 file: `${pkgDistPath}/jsx-runtime.js`,
-                name: 'jsx-runtime..js',
+				name: 'jsx-runtime.js',
                 format: 'umd'
             },
             // jsx-dev-runtime

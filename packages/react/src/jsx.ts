@@ -54,6 +54,31 @@ function jsx(type: Type, config: any, ...children: any[]): ReactElementType {
 	return ReactElement(type, key, ref, props);
 }
 
-const jsxDev = jsx;
+/* eslint-disable @typescript-eslint/no-explicit-any */
+function jsxDEV(type: Type, config: any): ReactElementType {
+	let key: Key = null;
+	let ref: Ref = null;
+	const props: Props = {};
 
-export { ReactElement, jsx, jsxDev };
+	// 从 config 中提取 key 和 ref，将其他属性复制到 props
+	if (config != null) {
+		if (config.key !== undefined) {
+			key = config.key;
+		}
+		if (config.ref !== undefined) {
+			ref = config.ref;
+		}
+		for (const propName in config) {
+			if (propName === 'key' || propName === 'ref') {
+				continue;
+			}
+			if (Object.prototype.hasOwnProperty.call(config, propName)) {
+				props[propName] = config[propName];
+			}
+		}
+	}
+
+	return ReactElement(type, key, ref, props);
+}
+
+export { ReactElement, jsx, jsxDEV };
