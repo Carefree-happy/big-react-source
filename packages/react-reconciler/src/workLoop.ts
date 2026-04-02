@@ -113,7 +113,7 @@ function performUnitOfWork(fiber: FiberNode) {
 	// 1. 初始渲染：第一次渲染时没有已存在的current Fiber
 	// 2. 简化实现：当前版本没有维护双缓冲的current Fiber
 	// 3. mount阶段：组件首次挂载时，current为null
-	const next = beginWork(null, fiber);
+	const next = beginWork(fiber);
 
 	if (next !== null) {
 		// 如果有子节点，继续向下遍建树
