@@ -1,6 +1,7 @@
 import { beginWork } from './beginWork';
 import { completeWork } from './completeWork';
 import { FiberNode, FiberRootNode } from './fiber';
+import { MutationMask, NoFlags } from './fiberFlags';
 import { createWorkInProgress } from './updateQueue';
 import { HostRoot } from './workTags';
 
@@ -49,7 +50,36 @@ function renderRoot(rootFiber: FiberRootNode) {
 	rootFiber.finishedWork = finishedWork; // 将完成的Fiber树保存到rootFiber
 
 	// 根据 wip fiberNode树以及树中的 flags 标记，进行 DOM 更新等副作用处理
-	// commitRoot(rootFiber);
+	commitRoot(rootFiber);
+}
+
+function commitRoot(rootFiber: FiberRootNode) {
+	// TODO 提交阶段：根据 finishedWork 中的 flags 进行 DOM 更新等副作用处理
+	// 这里暂时不实现具体的提交逻辑，后续会根据 flags 进行 DOM 操作
+	const finishedWork = rootFiber.finishedWork;
+	if (finishedWork === null) {
+		return; // 没有完成的工作，直接返回
+	}
+
+	if (__DEV__) {
+		console.log('Committing root with finished work:', finishedWork);
+	}
+
+	rootFiber.finishedWork = null; // 清除 finishedWork 引用，准备下一次更新
+
+	// 判断三个子阶段，beforeMutation阶段，mutation阶段，layout阶段，需要执行的操作
+	const subtreeHasFlags =
+		(finishedWork.subtreeFlags & MutationMask) !== NoFlags;
+
+	const rootHasFlags = (finishedWork.flags & MutationMask) !== NoFlags;
+
+	if (subtreeHasFlags || rootHasFlags) {
+		// TODO 这里需要执行 DOM 更新等副作用处理
+		// 具体的处理逻辑会根据 flags 的类型进行不同的操作
+		rootFiber.current = finishedWork;
+	} else {
+		rootFiber.current = finishedWork;
+	}
 }
 
 export function scheduleUpdateOnFiber(fiber: FiberNode) {

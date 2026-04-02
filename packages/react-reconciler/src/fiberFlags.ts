@@ -129,3 +129,5 @@ export const HydratingStatic = Hydrating | StaticMask;
  * 静态标记 - 纯静态节点标记
  */
 export const Static = StaticMask;
+
+export const MutationMask = Placement | Update | Deletion;
