@@ -1,10 +1,19 @@
+/** 导入 Action 类型，用于定义更新动作 */
 import { Action } from 'shared/UpdateType';
+import { FiberNode } from './fiber';
+import { Props } from 'shared/ReactType';
 
+/** 更新对象的接口，表示一个状态更新 */
 export interface Update<State> {
 	action: Action<State>;
 	next: Update<State> | null;
 }
 
+/**
+ * 创建一个新的更新对象
+ * @param action 更新动作，可以是状态值或更新函数
+ * @returns 返回一个新的 Update 对象，包含动作和指向下一个更新的指针（初始为 null）
+ */
 export const createUpdate = <State>(action: Action<State>): Update<State> => {
 	return {
 		action,
@@ -12,12 +21,17 @@ export const createUpdate = <State>(action: Action<State>): Update<State> => {
 	};
 };
 
+/** 更新队列的接口，用于管理待处理的更新 */
 export interface UpdateQueue<State> {
 	shared: {
 		pending: Update<State> | null;
 	};
 }
 
+/**
+ * 创建一个新的更新队列
+ * @returns 返回一个新的 UpdateQueue 对象，初始 pending 为 null
+ */
 export const createUpdateQueue = <State>(): UpdateQueue<State> => {
 	return {
 		shared: {
@@ -26,6 +40,11 @@ export const createUpdateQueue = <State>(): UpdateQueue<State> => {
 	};
 };
 
+/**
+ * 将更新加入队列，形成环状链表
+ * @param updateQueue 更新队列
+ * @param update 要加入的更新对象
+ */
 export const enqueueUpdate = <State>(
 	updateQueue: UpdateQueue<State>,
 	update: Update<State>
@@ -43,6 +62,12 @@ export const enqueueUpdate = <State>(
 	updateQueue.shared.pending = update;
 };
 
+/**
+ * 处理更新队列，计算新的状态
+ * @param baseState 基础状态
+ * @param pendingUpdate 待处理的更新
+ * @returns 返回计算后的新状态
+ */
 export const processUpdateQueue = <State>(
 	baseState: State,
 	pendingUpdate: Update<State> | null
@@ -72,4 +97,36 @@ export const processUpdateQueue = <State>(
 	} while (currentUpdate !== result.baseUpdate);
 
 	return result.memorizedState;
+};
+
+export const createWorkInProgress = (
+	current: FiberNode,
+	pendingProps: Props
+): FiberNode => {
+	// 创建一个新的 Fiber 节点，作为当前工作中的 Fiber
+	let workInProgress = current.alternate;
+
+	if (workInProgress === null) {
+		// 如果没有备用 Fiber，创建一个新的 Fiber 节点，也就是mount阶段
+		workInProgress = new FiberNode(current.tag, pendingProps, current.key);
+
+		workInProgress.type = current.type;
+		workInProgress.stateNode = current.stateNode;
+
+		// 双向链接当前 Fiber 和备用 Fiber
+		workInProgress.alternate = current;
+		current.alternate = workInProgress;
+	} else {
+		// 如果已有备用 Fiber，重置其属性以准备新的工作，也就是update阶段
+		workInProgress.props = pendingProps;
+		workInProgress.flags = 0;
+	}
+
+	workInProgress.type = current.type;
+	workInProgress.updateQueue = current.updateQueue;
+	workInProgress.child = current.child;
+	workInProgress.memoizedProps = current.memoizedProps;
+	workInProgress.memoizedState = current.memoizedState;
+
+	return workInProgress;
 };

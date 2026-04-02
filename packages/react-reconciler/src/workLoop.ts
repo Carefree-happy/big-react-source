@@ -1,6 +1,8 @@
 import { beginWork } from './beginWork';
 import { completeWork } from './completeWork';
-import { FiberNode } from './fiber';
+import { FiberNode, FiberRootNode } from './fiber';
+import { createWorkInProgress } from './updateQueue';
+import { HostRoot } from './workTags';
 
 /**
  * React 协调器工作循环
@@ -14,12 +16,20 @@ import { FiberNode } from './fiber';
  */
 let workInProgress: FiberNode | null = null;
 
+function prepareFreshStack(rootFiber: FiberRootNode): void {
+	// 准备新的工作栈，重置相关状态
+	workInProgress = createWorkInProgress(rootFiber.current, {});
+
+	// 这里的 rootFiber.current 是宿主根 Fiber，pendingProps 是初始的 props
+	// 通过 createWorkInProgress 创建一个新的 Fiber 节点，作为工作中的 Fiber
+}
+
 /**
  * 渲染根节点
  * 从根Fiber开始执行完整的工作循环，处理整个组件树的更新
  * @param rootFiber 根Fiber节点，通常是HostRoot类型的Fiber
  */
-function renderRoot(rootFiber: FiberNode) {
+function renderRoot(rootFiber: FiberRootNode) {
 	prepareFreshStack(rootFiber);
 
 	do {
@@ -34,9 +44,48 @@ function renderRoot(rootFiber: FiberNode) {
 	} while (true);
 }
 
-function prepareFreshStack(rootFiber: FiberNode) {
-	// 准备新的工作栈，重置相关状态
-	workInProgress = rootFiber;
+export function scheduleUpdateOnFiber(fiber: FiberNode) {
+	const root = markUpdateLaneFromFiberToRoot(fiber); // 标记更新优先级，从当前Fiber到根节点
+	renderRoot(root);
+}
+
+/**
+ * 从当前 Fiber 节点向上遍历到根节点
+ * 标记更新的优先级，并返回根节点的状态（FiberRootNode）
+ *
+ * 工作原理：
+ * 1. 不断向上遍历 Fiber 树，通过 node.return 找到父节点
+ * 2. 当 parent === null 时，说明到达了根节点（root.return 应该为 null）
+ * 3. 验证根节点的 tag 确实是 HostRoot，然后返回其 stateNode（FiberRootNode）
+ *
+ * 返回 null 的场景（异常情况）：
+ * - 如果遍历结束后，node.tag 不是 HostRoot，说明 Fiber 树结构异常或未正确初始化
+ * - 防御性编程：确保即使 Fiber 树出错，也不会导致程序崩溃
+ *
+ * @param fiber 当前 Fiber 节点
+ * @returns 返回 FiberRootNode（保存在根 Fiber 的 stateNode 中），或 null 如果树结构异常
+ */
+function markUpdateLaneFromFiberToRoot(fiber: FiberNode) {
+	let node = fiber;
+	let parent = node.return;
+
+	// 向上遍历 Fiber 树直到到达根节点（node.return === null）
+	while (parent !== null) {
+		node = parent;
+		parent = node.return;
+	}
+
+	// 此时 node 应该是根节点，其 tag 应该是 HostRoot
+	// HostRoot 的 stateNode 指向 FiberRootNode 实例
+	if (node.tag === HostRoot) {
+		return node.stateNode;
+	}
+	// 异常情况：树结构出错，根节点不是 HostRoot
+	// 这在正常的 React 应用中不应该发生
+	console.warn(
+		'Warning: Reached node is not HostRoot, Fiber tree may be corrupted'
+	);
+	return null;
 }
 
 function workLoop() {

@@ -1,3 +1,4 @@
+import { Container } from 'hostConfig';
 import { NoFlags } from './fiberFlags';
 import { WorkTag } from './workTags';
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -148,6 +149,39 @@ export class FiberNode {
 		// React 并发模式的优先级系统
 		this.lanes = 0; // 当前节点的优先级
 		this.childLanes = 0; // 子树中所有节点的优先级
+	}
+}
+
+/**
+ * Fiber 根节点类
+ * FiberRootNode 是整个 Fiber 树的根节点，管理应用的容器和当前 Fiber 树
+ */
+export class FiberRootNode {
+	/**
+	 * 应用的容器 - 通常是 DOM 元素或容器对象
+	 */
+	container: Container;
+
+	/**
+	 * 当前的 Fiber 树根节点 - 指向当前渲染的 Fiber 树
+	 */
+	current: FiberNode;
+
+	/**
+	 * 已完成的工作 Fiber 树 - 在协调阶段完成后，指向新的 Fiber 树
+	 */
+	finishedWork: FiberNode | null;
+
+	/**
+	 * 构造函数 - 初始化 Fiber 根节点
+	 * @param container 应用的容器
+	 * @param hostRootFiber 宿主根 Fiber 节点
+	 */
+	constructor(container: Container, hostRootFiber: FiberNode) {
+		this.container = container;
+		this.current = hostRootFiber;
+		hostRootFiber.stateNode = this;
+		this.finishedWork = null;
 	}
 }
 
