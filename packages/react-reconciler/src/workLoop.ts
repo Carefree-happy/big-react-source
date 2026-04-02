@@ -1,4 +1,5 @@
 import { beginWork } from './beginWork';
+import { commitMutationEffects } from './commitWork';
 import { completeWork } from './completeWork';
 import { FiberNode, FiberRootNode } from './fiber';
 import { MutationMask, NoFlags } from './fiberFlags';
@@ -76,6 +77,7 @@ function commitRoot(rootFiber: FiberRootNode) {
 	if (subtreeHasFlags || rootHasFlags) {
 		// TODO 这里需要执行 DOM 更新等副作用处理
 		// 具体的处理逻辑会根据 flags 的类型进行不同的操作
+		commitMutationEffects(finishedWork);
 		rootFiber.current = finishedWork;
 	} else {
 		rootFiber.current = finishedWork;
