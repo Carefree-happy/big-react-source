@@ -44,6 +44,12 @@ function renderRoot(rootFiber: FiberRootNode) {
 			workInProgress = null; // 重置工作状态
 		}
 	} while (true);
+
+	const finishedWork = rootFiber.current.alternate; // 获取完成更新的Fiber树
+	rootFiber.finishedWork = finishedWork; // 将完成的Fiber树保存到rootFiber
+
+	// 根据 wip fiberNode树以及树中的 flags 标记，进行 DOM 更新等副作用处理
+	// commitRoot(rootFiber);
 }
 
 export function scheduleUpdateOnFiber(fiber: FiberNode) {
@@ -135,7 +141,7 @@ function completeUnitOfWork(fiber: FiberNode) {
 
 	do {
 		// 完成当前Fiber的工作
-		completeWork(null, currentFiber);
+		completeWork(currentFiber);
 
 		// 如果有兄弟节点，继续处理兄弟节点
 		if (currentFiber.sibling !== null) {

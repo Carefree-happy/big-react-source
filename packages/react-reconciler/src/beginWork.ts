@@ -44,6 +44,8 @@ export const beginWork = (workInProgress: FiberNode) => {
 			}
 			return null;
 	}
+
+	return null;
 };
 
 function updateHostRoot(workInProgress: FiberNode) {

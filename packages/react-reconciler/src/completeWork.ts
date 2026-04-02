@@ -1,19 +1,95 @@
-export const completeWork = (current, workInProgress) => {
-	// 获取当前Fiber的类型标签
-	const tag = workInProgress.tag;
+import {
+	appendInitialChild,
+	createInstance,
+	createTextInstance
+} from 'hostConfig';
+import { HostComponent, HostText, FunctionComponent } from './workTags';
+import { FiberNode } from './fiber';
+import { NoFlags } from './fiberFlags';
 
-	// 根据不同的类型标签执行不同的完成工作逻辑
-	switch (tag) {
-		case HostRoot:
-			return null; // 根节点没有DOM元素，不需要完成工作
+export const completeWork = (workInProgress: FiberNode) => {
+	const newProps = workInProgress.props;
+	const current = workInProgress.alternate;
+
+	switch (workInProgress.tag) {
 		case HostComponent:
-			return completeHostComponent(current, workInProgress);
+			if (current !== null && workInProgress.stateNode) {
+				// update
+			} else {
+				// TODO 创建新的DOM节点，并将其赋值给workInProgress.stateNode
+				const instance = createInstance(workInProgress.type, newProps);
+				appendAllChildren(instance, workInProgress);
+				workInProgress.stateNode = instance;
+			}
+			bubbleProperties(workInProgress);
+			break;
 		case HostText:
-			return completeHostText(current, workInProgress);
+			// TODO 处理文本节点的完成逻辑，如创建文本节点等
+			if (current !== null && workInProgress.stateNode) {
+				// update
+			} else {
+				// TODO 创建新的DOM节点，并将其赋值给workInProgress.stateNode
+				const instance = createTextInstance(newProps?.content);
+				workInProgress.stateNode = instance;
+			}
+			bubbleProperties(workInProgress);
+			break;
 		case FunctionComponent:
-			return null; // 函数组件没有DOM元素，不需要完成工作
+			// TODO 处理函数组件的完成逻辑，如调用组件函数、处理 hooks 等
+			break;
 		default:
-			console.warn('completeWork未处理的类型', tag);
-			return null;
+			if (__DEV__) {
+				console.warn('completeWork未处理的类型', workInProgress.tag);
+			}
+			break;
 	}
 };
+
+function appendAllChildren(parent: FiberNode, workInProgress: FiberNode) {
+	let node = workInProgress.child;
+
+	while (node !== null) {
+		if (node.tag === HostComponent || node.tag === HostText) {
+			appendInitialChild(parent.stateNode, node.stateNode);
+		} else if (node.child !== null) {
+			node.child.return = node;
+			node = node.child;
+			continue;
+		}
+
+		if (node === workInProgress) {
+			return;
+		}
+
+		while (node.sibling === null) {
+			if (node.return === null || node.return === workInProgress) {
+				return;
+			}
+			node = node.return;
+		}
+		node.sibling.return = node.return;
+		node = node.sibling;
+	}
+}
+
+/** 5. completeWork函数
+ * completeWork函数是Fiber节点完成阶段的核心函数，负责处理Fiber节点的完成逻辑。
+ * 根据不同类型的Fiber节点（HostComponent、HostText、FunctionComponent等），执行相应的完成操作，如创建DOM节点、更新属性、处理文本节点等。
+ * completeWork函数还会调用appendAllChildren函数，将子节点的DOM节点添加到父节点的DOM节点中，构建完整的DOM树。
+ * completeWork函数在工作循环中被调用，确保每个Fiber节点在完成阶段都能正确处理和构建对应的DOM结构。
+ */
+
+function bubbleProperties(completedWork: FiberNode) {
+	let subtreeFlags = NoFlags;
+	let child = completedWork.child;
+
+	while (child !== null) {
+		subtreeFlags |= child.subtreeFlags;
+		subtreeFlags |= child.flags;
+
+		child.return = completedWork;
+		child = child.sibling;
+	}
+
+	completedWork.subtreeFlags |= subtreeFlags;
+}
