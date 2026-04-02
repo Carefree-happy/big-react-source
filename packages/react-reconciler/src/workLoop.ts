@@ -17,7 +17,7 @@ import { HostRoot } from './workTags';
 let workInProgress: FiberNode | null = null;
 
 function prepareFreshStack(rootFiber: FiberRootNode): void {
-	// 准备新的工作栈，重置相关状态
+	// TODO 调度功能：目前是同步执行，后续可以集成调度器实现异步更新
 	workInProgress = createWorkInProgress(rootFiber.current, {});
 
 	// 这里的 rootFiber.current 是宿主根 Fiber，pendingProps 是初始的 props
@@ -38,7 +38,9 @@ function renderRoot(rootFiber: FiberRootNode) {
 			break; // 工作循环完成，退出循环
 		} catch (error) {
 			// 捕获工作循环中的错误，重置状态并重试
-			console.error('Error during work loop:', error);
+			if (__DEV__) {
+				console.error('Error occurred during work loop:', error);
+			}
 			workInProgress = null; // 重置工作状态
 		}
 	} while (true);

@@ -1,6 +1,12 @@
 import { Container } from 'hostConfig';
 import { NoFlags } from './fiberFlags';
-import { WorkTag } from './workTags';
+import {
+	FunctionComponent,
+	HostComponent,
+	IndeterminateComponent,
+	WorkTag
+} from './workTags';
+import { ReactElementType } from 'shared/ReactType';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * Fiber 节点类
@@ -376,3 +382,22 @@ export class FiberRootNode {
  *
  * 这就是FiberNode如何管理你的网页div的整个生命周期！🌟
  */
+export function createFiberFromElement(element: ReactElementType): FiberNode {
+	const { type, key, props } = element;
+	let fiberTag: WorkTag;
+
+	if (typeof type === 'function') {
+		fiberTag = FunctionComponent;
+	} else if (typeof type === 'string') {
+		fiberTag = HostComponent;
+	} else {
+		if (__DEV__) {
+			console.warn('createFiberFromElement Unknown element type:', type);
+		}
+		fiberTag = IndeterminateComponent; // 其他类型暂不处理
+	}
+
+	const fiber = new FiberNode(fiberTag, props, key);
+	fiber.type = type;
+	return fiber;
+}
