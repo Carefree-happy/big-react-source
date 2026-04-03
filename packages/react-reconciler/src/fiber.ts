@@ -62,7 +62,7 @@ export class FiberNode {
 	/**
 	 * 节点的内部状态（如 hooks 数据、context 值等）
 	 */
-	memoizedState: any;
+	memorizedState: any;
 
 	/**
 	 * 节点的 props 缓存 - 用于优化更新检测
@@ -133,7 +133,7 @@ export class FiberNode {
 		// ===== 状态和属性 =====
 		// 组件的状态数据和属性
 		this.props = pendingProps; // 当前属性（从构造函数参数pendingProps初始化）
-		this.memoizedState = null; // 缓存的状态（hooks数据等）
+		this.memorizedState = null; // 缓存的状态（hooks数据等）
 		this.memoizedProps = null; // 缓存的属性（用于优化更新检测）
 
 		// ===== 更新和副作用 =====
@@ -273,7 +273,7 @@ export class FiberRootNode {
  *     children: [<h1>, <button>]  // 子元素数组
  *   }
  *
- * memoizedState: any
+ * memorizedState: any
  * - 对于MyApp组件：存储useState的count值
  * - { count: 0 } 或 { count: 1 }
  *
@@ -341,7 +341,7 @@ export class FiberRootNode {
  * 3. 创建MyApp组件Fiber
  *    - tag: FunctionComponent
  *    - type: MyApp函数
- *    - memoizedState: { count: 0 } (useState初始化)
+ *    - memorizedState: { count: 0 } (useState初始化)
  *    - child: 指向<div>的Fiber
  *
  * 4. 创建<div>元素Fiber
@@ -361,7 +361,7 @@ export class FiberRootNode {
  * 4. 开始协调阶段：
  *    - 创建workInProgress Fiber树 (从alternate复制)
  *    - 比较新旧props，计算差异
- *    - 更新memoizedState: { count: 1 }
+ *    - 更新memorizedState: { count: 1 }
  *    - 重新执行MyApp函数，生成新的JSX
  *
  * 5. 标记副作用：

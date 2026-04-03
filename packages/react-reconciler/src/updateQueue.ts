@@ -2,6 +2,7 @@
 import { Action } from 'shared/UpdateType';
 import { FiberNode } from './fiber';
 import { Props } from 'shared/ReactType';
+import { NoFlags } from './fiberFlags';
 
 /** 更新对象的接口，表示一个状态更新 */
 export interface Update<State> {
@@ -119,14 +120,14 @@ export const createWorkInProgress = (
 	} else {
 		// 如果已有备用 Fiber，重置其属性以准备新的工作，也就是update阶段
 		workInProgress.props = pendingProps;
-		workInProgress.flags = 0;
+		workInProgress.flags = NoFlags;
 	}
 
 	workInProgress.type = current.type;
 	workInProgress.updateQueue = current.updateQueue;
 	workInProgress.child = current.child;
 	workInProgress.memoizedProps = current.memoizedProps;
-	workInProgress.memoizedState = current.memoizedState;
+	workInProgress.memorizedState = current.memorizedState;
 
 	return workInProgress;
 };

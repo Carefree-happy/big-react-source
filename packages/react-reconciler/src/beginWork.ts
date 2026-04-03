@@ -49,16 +49,16 @@ export const beginWork = (workInProgress: FiberNode) => {
 };
 
 function updateHostRoot(workInProgress: FiberNode) {
-	const baseState = workInProgress.memoizedState;
+	const baseState = workInProgress.memorizedState;
 	const updateQueue = workInProgress.updateQueue as UpdateQueue<Element>;
 
 	const pending = updateQueue.shared.pending;
 	updateQueue.shared.pending = null;
 
-	const memoizedState = processUpdateQueue(baseState, pending);
-	workInProgress.memoizedState = memoizedState;
+	const memorizedState = processUpdateQueue(baseState, pending);
+	workInProgress.memorizedState = memorizedState;
 
-	const nextChildren = workInProgress.memoizedState;
+	const nextChildren = workInProgress.memorizedState;
 	reconcileChildren(workInProgress, nextChildren);
 	return workInProgress.child;
 }
@@ -96,5 +96,4 @@ function reconcileChildren(
 		// mount 挂载阶段：current为null，创建新的Fiber节点
 		workInProgress.child = mountChildFibers(workInProgress, null, children);
 	}
-	reconcileChildFibers(workInProgress, current?.child, children);
 }
