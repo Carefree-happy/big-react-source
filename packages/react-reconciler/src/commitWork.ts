@@ -9,45 +9,50 @@ import {
 } from './fiberFlags';
 import { HostComponent, HostText, HostRoot } from './workTags';
 
-let nextEffect: FiberNode | null = null;
+export const commitMutationEffects = (finishedWork: FiberNode) => {
+	commitMutationEffectsOnFiber(finishedWork);
+};
 
-export const commitMutationEffects = (fiber: FiberNode) => {
-	nextEffect = fiber;
-	const child: FiberNode | null = nextEffect.child;
+function commitMutationEffectsOnFiber(finishedWork: FiberNode) {
+	// const current = finishedWork.alternate; // update阶段的旧fiber
+	const flags = finishedWork.flags;
+
+	let child = finishedWork.child;
 	if (
-		(nextEffect.subtreeFlags & MutationMask) !== NoFlags &&
+		(finishedWork.subtreeFlags & MutationMask) !== NoFlags &&
 		child !== null
 	) {
-		// 向上便利 DFS
-		up: while (nextEffect !== null) {
-			commitMutationEffectsOnFiber(nextEffect);
-			const sibling: FiberNode | null = nextEffect.sibling;
-
-			if (sibling !== null) {
-				nextEffect = sibling;
-				break up;
-			}
-
-			nextEffect = nextEffect.return;
-		}
+		do {
+			commitMutationEffectsOnFiber(child);
+			child = child.sibling;
+		} while (child !== null);
 	}
-};
 
-const commitMutationEffectsOnFiber = (fiber: FiberNode) => {
-	const flags = fiber.flags;
 	if ((flags & Placement) !== NoFlags) {
-		commitPlacement(fiber);
-		fiber.flags &= ~Placement; // 清除 Placement 标记，表示已经处理过了
+		commitPlacement(finishedWork);
+		finishedWork.flags &= ~Placement;
 	}
+
 	if ((flags & Update) !== NoFlags) {
-		// commitUpdate(fiber);
-		fiber.flags &= ~Update; // 清除 Update 标记，表示已经处理过了
+		// current 在这里是必须的：对比新旧 props 做属性 diff
+		// if (current !== null) {
+		// 	commitUpdate(
+		// 		finishedWork.stateNode,
+		// 		current.memoizedProps, // 旧 props
+		// 		finishedWork.memoizedProps // 新 props
+		// 	);
+		// }
+		finishedWork.flags &= ~Update;
 	}
+
 	if ((flags & Deletion) !== NoFlags) {
-		// commitDeletion(fiber);
-		fiber.flags &= ~Deletion; // 清除 Deletion 标记，表示已经处理过了
+		// current 在这里用于找到要移除的真实 DOM 和触发 cleanup
+		// if (current !== null) {
+		// 	commitDeletion(finishedWork, current);
+		// }
+		finishedWork.flags &= ~Deletion;
 	}
-};
+}
 
 const commitPlacement = (fiber: FiberNode) => {
 	if (__DEV__) {

@@ -169,22 +169,23 @@ function performUnitOfWork(fiber: FiberNode) {
  * @param fiber 完成工作的起始Fiber节点
  */
 function completeUnitOfWork(fiber: FiberNode) {
-	let currentFiber: FiberNode | null = fiber;
+	let node = fiber;
 
-	do {
-		// 完成当前Fiber的工作
-		completeWork(currentFiber);
+	while (true) {
+		completeWork(node);
 
-		// 如果有兄弟节点，继续处理兄弟节点
-		if (currentFiber.sibling !== null) {
-			workInProgress = currentFiber.sibling;
+		const sibling = node.sibling;
+		if (sibling !== null) {
+			workInProgress = sibling;
 			return;
 		}
 
-		// 没有兄弟节点，向上回退到父节点
-		currentFiber = currentFiber.return;
-		workInProgress = currentFiber;
-	} while (currentFiber !== null);
+		if (node.return === null) {
+			workInProgress = null;
+			return;
+		}
+		node = node.return;
+	}
 }
 
 export { renderRoot };

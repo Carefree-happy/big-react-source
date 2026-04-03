@@ -3,7 +3,12 @@ import {
 	createInstance,
 	createTextInstance
 } from 'hostConfig';
-import { HostComponent, HostText, FunctionComponent } from './workTags';
+import {
+	HostComponent,
+	HostText,
+	FunctionComponent,
+	HostRoot
+} from './workTags';
 import { FiberNode } from './fiber';
 import { NoFlags } from './fiberFlags';
 
@@ -12,6 +17,9 @@ export const completeWork = (workInProgress: FiberNode) => {
 	const current = workInProgress.alternate;
 
 	switch (workInProgress.tag) {
+		case HostRoot:
+			bubbleProperties(workInProgress);
+			break;
 		case HostComponent:
 			if (current !== null && workInProgress.stateNode) {
 				// update
@@ -52,7 +60,6 @@ function appendAllChildren(parent: Element, workInProgress: FiberNode) {
 		if (node.tag === HostComponent || node.tag === HostText) {
 			appendInitialChild(parent, node.stateNode);
 		} else if (node.child !== null) {
-			node.child.return = node;
 			node = node.child;
 			continue;
 		}
@@ -62,12 +69,11 @@ function appendAllChildren(parent: Element, workInProgress: FiberNode) {
 		}
 
 		while (node.sibling === null) {
-			if (node.return === null || node.return === workInProgress) {
+			if (node.return === workInProgress || node.return === null) {
 				return;
 			}
 			node = node.return;
 		}
-		node.sibling.return = node.return;
 		node = node.sibling;
 	}
 }
