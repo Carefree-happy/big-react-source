@@ -56,7 +56,7 @@ function commitMutationEffectsOnFiber(finishedWork: FiberNode) {
 
 const commitPlacement = (fiber: FiberNode) => {
 	if (__DEV__) {
-		console.log('Committing placement for fiber:', fiber);
+		console.log('执行 placement for fiber:', fiber);
 	}
 	// parent DOM 节点
 	const hostParent = getHostParentContainer(fiber);

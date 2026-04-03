@@ -44,6 +44,7 @@ export const completeWork = (workInProgress: FiberNode) => {
 			break;
 		case FunctionComponent:
 			// TODO 处理函数组件的完成逻辑，如调用组件函数、处理 hooks 等
+			bubbleProperties(workInProgress);
 			break;
 		default:
 			if (__DEV__) {

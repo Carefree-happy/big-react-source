@@ -8,6 +8,7 @@ import {
 	FunctionComponent
 } from './workTags';
 import { mountChildFibers, reconcileChildFibers } from './childFibers';
+import { renderWithHooks } from './fiberHooks';
 
 /**
  * 开始处理Fiber节点的工作
@@ -71,9 +72,7 @@ function updateHostComponent(workInProgress: FiberNode) {
 }
 
 function updateFunctionComponent(workInProgress: FiberNode) {
-	const Component = workInProgress.type;
-	const props = workInProgress.props;
-	const nextChildren = Component(props);
+	const nextChildren = renderWithHooks(workInProgress);
 	reconcileChildren(workInProgress, nextChildren);
 	return workInProgress.child;
 }
