@@ -55,8 +55,14 @@ const commitPlacement = (fiber: FiberNode) => {
 	}
 	// parent DOM 节点
 	const hostParent = getHostParentContainer(fiber);
+	if (hostParent === null) {
+		if (__DEV__) {
+			console.warn('Host parent container missing for placement:', fiber);
+		}
+		return;
+	}
 	// finishPlacementFiber 是要被插入的 DOM 节点对应的 Fiber
-	appendPlacementNodeIntoContainer(fiber, hostParent);
+	appendPlacementNodeIntoContainer(hostParent, fiber);
 };
 
 function getHostParentContainer(fiber: FiberNode): Container | null {

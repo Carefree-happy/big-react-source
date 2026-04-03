@@ -11,6 +11,7 @@ function ChildReconciler(shouldTrackEffects: boolean) {
 		newChild: ReactElementType
 	) {
 		const created = createFiberFromElement(newChild);
+		console.log(currentFiber);
 		created.return = returnFiber;
 		return created;
 	}
@@ -21,6 +22,7 @@ function ChildReconciler(shouldTrackEffects: boolean) {
 		content: string | number
 	) {
 		const fiber = new FiberNode(HostText, { content }, null);
+		console.log(currentFiber);
 		fiber.return = returnFiber;
 		return fiber;
 	}

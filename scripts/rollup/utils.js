@@ -6,6 +6,8 @@ import replace from '@rollup/plugin-replace';
 
 const pkgPath = path.resolve(__dirname, '../../packages');
 const distPath = path.resolve(__dirname, '../../dist/node_modules');
+// pkgPath /Users/sun/developer/react/big-react-source/packages
+// distPath /Users/sun/developer/react/big-react-source/dist/node_modules
 
 export function resolvePkgPath(pkgName, isDist) {
 	// 解析包名
@@ -33,5 +35,12 @@ export function getBaseRollupPlugins({
 		jsx: 'preserve',
 		...typescript
 	};
-	return [replace(alias), cjs(), ts(tsConfig)];
+	return [
+		replace({
+			preventAssignment: true,
+			...alias
+		}),
+		cjs(),
+		ts(tsConfig)
+	];
 }
