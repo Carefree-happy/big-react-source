@@ -1,16 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import ReactDOM from 'react-dom/client';
-
-function Child() {
-	return <span>世界☄️☄️真大</span>;
-}
-
+console.log('【引入的 React】', React);
+console.log('【useState】', useState);
+console.log('【类型】', typeof useState);
 function App() {
-	return (
-		<div>
-			<Child />
-		</div>
-	);
+	let [count] = useState(100);
+	return <div>{count}</div>;
 }
 
-ReactDOM.createRoot(document.getElementById('root')!).render(<App />);
+ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(<App />);
