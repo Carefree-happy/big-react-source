@@ -2,10 +2,7 @@ export type Container = Element;
 export type Instance = Element;
 export type TextInstance = Text;
 
-export const createInstance = (
-	type: string,
-	props: { [key: string]: string }
-) => {
+export const createInstance = (type: string, props: { [key: string]: string }) => {
 	const element = document.createElement(type);
 	// 设置属性
 
@@ -22,25 +19,16 @@ export const createInstance = (
 			}
 		}
 		// 处理 style 对象
-		else if (
-			prop === 'style' &&
-			typeof value === 'object' &&
-			value !== null
-		) {
+		else if (prop === 'style' && typeof value === 'object' && value !== null) {
 			const styleObj = value as Record<string, string | number>;
 			for (const styleName in styleObj) {
-				(element.style as unknown as Record<string, unknown>)[
-					styleName
-				] = styleObj[styleName];
+				(element.style as unknown as Record<string, unknown>)[styleName] = styleObj[styleName];
 			}
 		}
 		// 处理事件 onClick onMouseEnter...
 		else if (prop.startsWith('on') && typeof value === 'function') {
 			const eventName = prop.toLowerCase() as keyof HTMLElementEventMap;
-			element.addEventListener(
-				eventName.slice(2),
-				value as EventListener
-			);
+			element.addEventListener(eventName.slice(2), value as EventListener);
 		}
 		// 普通属性
 		else if (typeof value === 'string') {
@@ -50,10 +38,7 @@ export const createInstance = (
 	return element; // 返回创建的实例
 };
 
-export const appendInitialChild = (
-	parent: Instance | Container,
-	child: Instance | TextInstance
-) => {
+export const appendInitialChild = (parent: Instance | Container, child: Instance | TextInstance) => {
 	parent.appendChild(child); // 将子节点添加到父节点中
 };
 

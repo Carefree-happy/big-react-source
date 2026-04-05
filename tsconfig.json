@@ -1,5 +1,6 @@
 {
 	"compileOnSave": true,
+	"include": ["./packages/**/*", "typings.d.ts"],
 	"compilerOptions": {
 		"jsx": "react",
 		"target": "ESNext",

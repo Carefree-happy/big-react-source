@@ -1,11 +1,6 @@
 import { Container } from 'hostConfig';
 import { NoFlags } from './fiberFlags';
-import {
-	FunctionComponent,
-	HostComponent,
-	IndeterminateComponent,
-	WorkTag
-} from './workTags';
+import { FunctionComponent, HostComponent, IndeterminateComponent, WorkTag } from './workTags';
 import { ReactElementType } from 'shared/ReactType';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /**

@@ -85,15 +85,7 @@ export const LifecycleEffectMask = Update | Callback | Ref | Snapshot;
  * 宿主效果掩码 - 包含所有需要与宿主环境（DOM）交互的效果
  * 这些效果会在commit阶段直接操作DOM
  */
-export const HostEffectMask =
-	Placement |
-	Update |
-	Deletion |
-	ContentReset |
-	Callback |
-	Ref |
-	Snapshot |
-	Passive;
+export const HostEffectMask = Placement | Update | Deletion | ContentReset | Callback | Ref | Snapshot | Passive;
 
 /**
  * 未完成标记 - 表示此Fiber的工作尚未完成（可能被中断）

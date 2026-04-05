@@ -46,10 +46,7 @@ export const createUpdateQueue = <State>(): UpdateQueue<State> => {
  * @param updateQueue 更新队列
  * @param update 要加入的更新对象
  */
-export const enqueueUpdate = <State>(
-	updateQueue: UpdateQueue<State>,
-	update: Update<State>
-) => {
+export const enqueueUpdate = <State>(updateQueue: UpdateQueue<State>, update: Update<State>) => {
 	const pending = updateQueue.shared.pending;
 	if (pending === null) {
 		// 这是第一个更新，形成环状链表
@@ -69,10 +66,7 @@ export const enqueueUpdate = <State>(
  * @param pendingUpdate 待处理的更新
  * @returns 返回计算后的新状态
  */
-export const processUpdateQueue = <State>(
-	baseState: State,
-	pendingUpdate: Update<State> | null
-): State => {
+export const processUpdateQueue = <State>(baseState: State, pendingUpdate: Update<State> | null): State => {
 	if (pendingUpdate === null) {
 		return baseState;
 	}
@@ -87,9 +81,7 @@ export const processUpdateQueue = <State>(
 		const action = currentUpdate!.action;
 		if (typeof action === 'function') {
 			// ✅ 完美！TS 自动识别，不用 as，不用类型
-			result.memorizedState = (action as (prevState: State) => State)(
-				result.memorizedState
-			);
+			result.memorizedState = (action as (prevState: State) => State)(result.memorizedState);
 		} else {
 			// 否则直接使用 action 作为新的状态
 			result.memorizedState = action;
@@ -100,10 +92,7 @@ export const processUpdateQueue = <State>(
 	return result.memorizedState;
 };
 
-export const createWorkInProgress = (
-	current: FiberNode,
-	pendingProps: Props
-): FiberNode => {
+export const createWorkInProgress = (current: FiberNode, pendingProps: Props): FiberNode => {
 	// 创建一个新的 Fiber 节点，作为当前工作中的 Fiber
 	let workInProgress = current.alternate;
 

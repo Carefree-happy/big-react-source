@@ -2,15 +2,13 @@ import generatePackageJson from 'rollup-plugin-generate-package-json';
 import { getBaseRollupPlugins, getPackageJSON, resolvePkgPath } from './utils';
 import alias from '@rollup/plugin-alias';
 
-const { name, module, main } = getPackageJSON('react-dom');
+const { name, module, main, peerDependencies } = getPackageJSON('react-dom');
 const pkgPath = resolvePkgPath(name);
 const pkgDistPath = resolvePkgPath(name, true);
 
 const entryFile = module || main;
 if (!entryFile) {
-	throw new Error(
-		`Package ${name} must have a 'module' or 'main' field in package.json`
-	);
+	throw new Error(`Package ${name} must have a 'module' or 'main' field in package.json`);
 }
 
 export default [
@@ -29,6 +27,7 @@ export default [
 				format: 'umd'
 			}
 		],
+		external: [...Object.keys(peerDependencies)],
 		plugins: [
 			...getBaseRollupPlugins(),
 			// webpack resolve alias, hostConfig > ${pkgPath}/src/hostConfig.ts

@@ -8,12 +8,7 @@ import { FiberNode, FiberRootNode } from './fiber';
 import { HostRoot } from './workTags';
 
 /** 导入更新队列相关函数，用于管理状态更新 */
-import {
-	createUpdate,
-	createUpdateQueue,
-	enqueueUpdate,
-	UpdateQueue
-} from './updateQueue';
+import { createUpdate, createUpdateQueue, enqueueUpdate, UpdateQueue } from './updateQueue';
 
 /** 导入 React 元素类型，用于类型定义 */
 import { ReactElementType } from 'shared/ReactType';
@@ -46,10 +41,7 @@ export function createContainer(container: Container) {
  * @param root Fiber 根节点
  * @returns 返回传入的元素（用于链式调用）
  */
-export function updateContainer(
-	element: ReactElementType | null,
-	root: FiberRootNode
-) {
+export function updateContainer(element: ReactElementType | null, root: FiberRootNode) {
 	// 获取当前 Fiber 树的根节点
 	const hostRootFiber = root.current;
 
@@ -58,10 +50,7 @@ export function updateContainer(
 
 	// 将更新加入到根 Fiber 的更新队列中
 	// 类型断言用于处理泛型类型兼容性问题
-	enqueueUpdate(
-		hostRootFiber.updateQueue as UpdateQueue<ReactElementType | null>,
-		update
-	) as unknown as UpdateQueue<ReactElementType | null>;
+	enqueueUpdate(hostRootFiber.updateQueue as UpdateQueue<ReactElementType | null>, update) as unknown as UpdateQueue<ReactElementType | null>;
 
 	scheduleUpdateOnFiber(hostRootFiber); // 计划在根 Fiber 上执行更新，触发工作循环
 

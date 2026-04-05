@@ -69,8 +69,7 @@ function commitRoot(rootFiber: FiberRootNode) {
 	rootFiber.finishedWork = null; // 清除 finishedWork 引用，准备下一次更新
 
 	// 判断三个子阶段，beforeMutation阶段，mutation阶段，layout阶段，需要执行的操作
-	const subtreeHasFlags =
-		(finishedWork.subtreeFlags & MutationMask) !== NoFlags;
+	const subtreeHasFlags = (finishedWork.subtreeFlags & MutationMask) !== NoFlags;
 
 	const rootHasFlags = (finishedWork.flags & MutationMask) !== NoFlags;
 
@@ -122,9 +121,7 @@ function markUpdateLaneFromFiberToRoot(fiber: FiberNode) {
 	}
 	// 异常情况：树结构出错，根节点不是 HostRoot
 	// 这在正常的 React 应用中不应该发生
-	console.warn(
-		'Warning: Reached node is not HostRoot, Fiber tree may be corrupted'
-	);
+	console.warn('Warning: Reached node is not HostRoot, Fiber tree may be corrupted');
 	return null;
 }
 
@@ -189,3 +186,20 @@ function completeUnitOfWork(fiber: FiberNode) {
 }
 
 export { renderRoot };
+
+/** 4. 状态更新机制
+ * 首先实现createContainer,也就是创建整个应用的根节点FiberRootNode,并将FiberRootNode与HostRootNode连接起来,
+ * updateContainer会创建Update,并将Update enqueue队列之中，这样就把首屏的渲染跟触发的状态更新机制连接起来
+ * 触发的状态更新是保存在Fiber节点上的UpdateQueue中，UpdateQueue是一个链表结构，有好几种处理方式如：
+ * 更新Update的结构createUpdate,保存Update的结构enqueueUpdate,插入队列processUpdateQueue等，
+ * 最终会调用scheduleUpdateOnFiber函数
+ *
+ * 接着updateContainer调用createUpdate，enqueueUpdate，实现Update和UpdateQueue的创建和入队，最后调用scheduleUpdateOnFiber函数开始调度，
+ * scheduleUpdateOnFiber函数会调用markUpdateLaneFromFiberToRoot函数，
+ * 向上遍历一直遍历到FiberRootNode节点，
+ * renderRoot函数会调用prepareFreshStack函数初始化，
+ * 根据FiberRootNode.current，生成HostRootFiber对应的workInProgress的HostRootFiber节点
+ *
+ * 之后调用workLoop函数，workLoop其实是个递归的流程，
+ * 向下递的阶段是beginWork，向上归的阶段是completeUnitOfWork中的completeWork，
+ */

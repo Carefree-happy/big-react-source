@@ -1,12 +1,7 @@
 import { ReactElementType, Key, Props, Ref, Type } from 'shared/ReactType';
 import { REACT_ELEMENT_TYPE } from 'shared/RreactSymbols';
 
-const ReactElement = function (
-	type: Type,
-	key: Key,
-	ref: Ref,
-	props: Props
-): ReactElementType {
+const ReactElement = function (type: Type, key: Key, ref: Ref, props: Props): ReactElementType {
 	const element = {
 		$$typeof: REACT_ELEMENT_TYPE,
 		type: type,

@@ -1,12 +1,6 @@
 import { Container, appendChildToContainer } from 'hostConfig';
 import { FiberNode, FiberRootNode } from './fiber';
-import {
-	Deletion,
-	MutationMask,
-	NoFlags,
-	Placement,
-	Update
-} from './fiberFlags';
+import { Deletion, MutationMask, NoFlags, Placement, Update } from './fiberFlags';
 import { HostComponent, HostText, HostRoot } from './workTags';
 
 export const commitMutationEffects = (finishedWork: FiberNode) => {
@@ -18,10 +12,7 @@ function commitMutationEffectsOnFiber(finishedWork: FiberNode) {
 	const flags = finishedWork.flags;
 
 	let child = finishedWork.child;
-	if (
-		(finishedWork.subtreeFlags & MutationMask) !== NoFlags &&
-		child !== null
-	) {
+	if ((finishedWork.subtreeFlags & MutationMask) !== NoFlags && child !== null) {
 		do {
 			commitMutationEffectsOnFiber(child);
 			child = child.sibling;

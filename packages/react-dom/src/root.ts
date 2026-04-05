@@ -1,9 +1,6 @@
 // ReactDOM.createRoot(root).render(<App />) 的实现
 
-import {
-	createContainer,
-	updateContainer
-} from 'react-reconciler/src/fiberReconciler';
+import { createContainer, updateContainer } from 'react-reconciler/src/fiberReconciler';
 import { ReactElementType } from 'shared/ReactType';
 
 export function createRoot(container: Element) {

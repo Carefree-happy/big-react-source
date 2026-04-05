@@ -1,14 +1,5 @@
-import {
-	appendInitialChild,
-	createInstance,
-	createTextInstance
-} from 'hostConfig';
-import {
-	HostComponent,
-	HostText,
-	FunctionComponent,
-	HostRoot
-} from './workTags';
+import { appendInitialChild, createInstance, createTextInstance } from 'hostConfig';
+import { HostComponent, HostText, FunctionComponent, HostRoot } from './workTags';
 import { FiberNode } from './fiber';
 import { NoFlags } from './fiberFlags';
 

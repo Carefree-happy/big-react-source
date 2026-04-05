@@ -1,12 +1,7 @@
 import { ReactElementType } from 'shared/ReactType';
 import { FiberNode } from './fiber';
 import { processUpdateQueue, UpdateQueue } from './updateQueue';
-import {
-	HostRoot,
-	HostComponent,
-	HostText,
-	FunctionComponent
-} from './workTags';
+import { HostRoot, HostComponent, HostText, FunctionComponent } from './workTags';
 import { mountChildFibers, reconcileChildFibers } from './childFibers';
 import { renderWithHooks } from './fiberHooks';
 
@@ -77,20 +72,13 @@ function updateFunctionComponent(workInProgress: FiberNode) {
 	return workInProgress.child;
 }
 
-function reconcileChildren(
-	workInProgress: FiberNode,
-	children?: ReactElementType
-) {
+function reconcileChildren(workInProgress: FiberNode, children?: ReactElementType) {
 	// 这里的 children 可以是单个元素、数组或文本等
 	// 简化实现：假设 children 是单个元素
 	const current = workInProgress.alternate; // 获取当前Fiber的旧版本（双缓冲中的"current"树）
 	if (current !== null) {
 		// update 更新阶段：current存在，进行diff比较和更新
-		workInProgress.child = reconcileChildFibers(
-			workInProgress,
-			current?.child,
-			children
-		);
+		workInProgress.child = reconcileChildFibers(workInProgress, current?.child, children);
 	} else {
 		// mount 挂载阶段：current为null，创建新的Fiber节点
 		workInProgress.child = mountChildFibers(workInProgress, null, children);
