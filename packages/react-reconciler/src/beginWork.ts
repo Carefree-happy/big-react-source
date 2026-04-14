@@ -72,7 +72,7 @@ function updateFunctionComponent(workInProgress: FiberNode) {
 	return workInProgress.child;
 }
 
-function reconcileChildren(workInProgress: FiberNode, children?: ReactElementType) {
+function reconcileChildren(workInProgress: FiberNode, children: ReactElementType) {
 	// 这里的 children 可以是单个元素、数组或文本等
 	// 简化实现：假设 children 是单个元素
 	const current = workInProgress.alternate; // 获取当前Fiber的旧版本（双缓冲中的"current"树）
