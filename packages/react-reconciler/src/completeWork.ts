@@ -1,7 +1,11 @@
 import { appendInitialChild, createInstance, createTextInstance } from 'hostConfig';
 import { HostComponent, HostText, FunctionComponent, HostRoot } from './workTags';
 import { FiberNode } from './fiber';
-import { NoFlags } from './fiberFlags';
+import { NoFlags, Update } from './fiberFlags';
+
+function markUpdate(fiber: FiberNode) {
+	fiber.flags |= Update;
+}
 
 export const completeWork = (workInProgress: FiberNode) => {
 	const newProps = workInProgress.props;
@@ -14,6 +18,7 @@ export const completeWork = (workInProgress: FiberNode) => {
 		case HostComponent:
 			if (current !== null && workInProgress.stateNode) {
 				// update
+				// className a b Update
 			} else {
 				// TODO 创建新的DOM节点，并将其赋值给workInProgress.stateNode
 				const instance = createInstance(workInProgress.type, newProps);
@@ -26,6 +31,12 @@ export const completeWork = (workInProgress: FiberNode) => {
 			// TODO 处理文本节点的完成逻辑，如创建文本节点等
 			if (current !== null && workInProgress.stateNode) {
 				// update
+				const oldText = current.memoizedProps.content;
+				const newText = newProps?.content;
+				if (oldText !== newText) {
+					// 文本内容不同，需要更新
+					markUpdate(workInProgress);
+				}
 			} else {
 				// TODO 创建新的DOM节点，并将其赋值给workInProgress.stateNode
 				const instance = createTextInstance(newProps?.content);
