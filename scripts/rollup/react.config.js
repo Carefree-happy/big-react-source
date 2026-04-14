@@ -7,9 +7,7 @@ const pkgDistPath = resolvePkgPath(name, true);
 
 const entryFile = module || main;
 if (!entryFile) {
-	throw new Error(
-		`Package ${name} must have a 'module' or 'main' field in package.json`
-	);
+	throw new Error(`Package ${name} must have a 'module' or 'main' field in package.json`);
 }
 
 /** {
@@ -43,7 +41,7 @@ export default [
 					name,
 					description,
 					version,
-					main: 'index.js'
+					main: 'React'
 				})
 			})
 		]
@@ -55,13 +53,13 @@ export default [
 			// jsx-runtime
 			{
 				file: `${pkgDistPath}/jsx-runtime.js`,
-				name: 'jsx-runtime.js',
+				name: 'jsx-runtime',
 				format: 'umd'
 			},
 			// jsx-dev-runtime
 			{
 				file: `${pkgDistPath}/jsx-dev-runtime.js`,
-				name: 'jsx-dev-runtime.js',
+				name: 'jsx-dev-runtime',
 				format: 'umd'
 			}
 		],
