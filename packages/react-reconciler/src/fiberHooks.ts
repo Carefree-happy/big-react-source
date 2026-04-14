@@ -11,7 +11,7 @@ let workingInProgressHook: Hook | null = null;
 
 interface Hook {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	memorizedState: any;
+	memoizedState: any;
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	updateQuque: any;
 	next: Hook | null;
@@ -19,7 +19,7 @@ interface Hook {
 
 export function renderWithHooks(workingInProgress: FiberNode) {
 	currentlyRenderingFiber = workingInProgress;
-	workingInProgress.memorizedState = null;
+	workingInProgress.memoizedState = null;
 
 	const current = workingInProgress.alternate;
 
@@ -44,12 +44,12 @@ const HooksDispatcherOnMount: Dispatcher = {
 
 function mountState<State>(initialState: (() => State) | State): [State, Dispatch<State>] {
 	const hook = mountWorkInProgressHook();
-	let memorizedState: State;
+	let memoizedState: State;
 
 	if (initialState instanceof Function) {
-		memorizedState = initialState();
+		memoizedState = initialState();
 	} else {
-		memorizedState = initialState;
+		memoizedState = initialState;
 	}
 
 	const queue = createUpdateQueue<State>();
@@ -63,7 +63,7 @@ function mountState<State>(initialState: (() => State) | State): [State, Dispatc
 	const dispatch = dispatchSetState.bind(null, currentlyRenderingFiber, queue);
 	queue.dispatch = dispatch;
 
-	return [memorizedState, dispatch];
+	return [memoizedState, dispatch];
 }
 
 // 实现dispatch函数，并接入现有更新流程内
@@ -76,7 +76,7 @@ function dispatchSetState<State>(fiber: FiberNode, updateQueue: UpdateQueue<Stat
 function mountWorkInProgressHook(): Hook {
 	// 找到当前useState对应的hook数据
 	const hook: Hook = {
-		memorizedState: null,
+		memoizedState: null,
 		updateQuque: null,
 		next: null
 	};
@@ -87,7 +87,7 @@ function mountWorkInProgressHook(): Hook {
 		} else {
 			workingInProgressHook = hook;
 			//  mount时候，第一个hook，next指向null
-			currentlyRenderingFiber.memorizedState = workingInProgressHook;
+			currentlyRenderingFiber.memoizedState = workingInProgressHook;
 		}
 	} else {
 		// mount后续hook，next指向最新的hook，形成链表，workingInProgressHook指向最新的hook

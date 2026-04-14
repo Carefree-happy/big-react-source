@@ -75,7 +75,7 @@ export const processUpdateQueue = <State>(baseState: State, pendingUpdate: Updat
 	}
 
 	const result = {
-		memorizedState: baseState,
+		memoizedState: baseState,
 		baseUpdate: pendingUpdate.next
 	};
 	let currentUpdate = result.baseUpdate;
@@ -84,15 +84,15 @@ export const processUpdateQueue = <State>(baseState: State, pendingUpdate: Updat
 		const action = currentUpdate!.action;
 		if (typeof action === 'function') {
 			// ✅ 完美！TS 自动识别，不用 as，不用类型
-			result.memorizedState = (action as (prevState: State) => State)(result.memorizedState);
+			result.memoizedState = (action as (prevState: State) => State)(result.memoizedState);
 		} else {
 			// 否则直接使用 action 作为新的状态
-			result.memorizedState = action;
+			result.memoizedState = action;
 		}
 		currentUpdate = currentUpdate!.next;
 	} while (currentUpdate !== result.baseUpdate);
 
-	return result.memorizedState;
+	return result.memoizedState;
 };
 
 export const createWorkInProgress = (current: FiberNode, pendingProps: Props): FiberNode => {
@@ -119,7 +119,7 @@ export const createWorkInProgress = (current: FiberNode, pendingProps: Props): F
 	workInProgress.updateQueue = current.updateQueue;
 	workInProgress.child = current.child;
 	workInProgress.memoizedProps = current.memoizedProps;
-	workInProgress.memorizedState = current.memorizedState;
+	workInProgress.memoizedState = current.memoizedState;
 
 	return workInProgress;
 };

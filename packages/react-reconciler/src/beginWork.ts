@@ -45,16 +45,16 @@ export const beginWork = (workInProgress: FiberNode) => {
 };
 
 function updateHostRoot(workInProgress: FiberNode) {
-	const baseState = workInProgress.memorizedState;
+	const baseState = workInProgress.memoizedState;
 	const updateQueue = workInProgress.updateQueue as UpdateQueue<Element>;
 
 	const pending = updateQueue.shared.pending;
 	updateQueue.shared.pending = null;
 
-	const memorizedState = processUpdateQueue(baseState, pending);
-	workInProgress.memorizedState = memorizedState;
+	const memoizedState = processUpdateQueue(baseState, pending);
+	workInProgress.memoizedState = memoizedState;
 
-	const nextChildren = workInProgress.memorizedState;
+	const nextChildren = workInProgress.memoizedState;
 	reconcileChildren(workInProgress, nextChildren);
 	return workInProgress.child;
 }
