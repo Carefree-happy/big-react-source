@@ -1,7 +1,7 @@
-import { Container, appendChildToContainer } from 'hostConfig';
+import { Container, appendChildToContainer, commitUpdate, removeChild } from 'hostConfig';
 import { FiberNode, FiberRootNode } from './fiber';
 import { Deletion, MutationMask, NoFlags, Placement, Update } from './fiberFlags';
-import { HostComponent, HostText, HostRoot } from './workTags';
+import { HostComponent, HostText, HostRoot, FunctionComponent } from './workTags';
 
 export const commitMutationEffects = (finishedWork: FiberNode) => {
 	commitMutationEffectsOnFiber(finishedWork);
@@ -25,25 +25,85 @@ function commitMutationEffectsOnFiber(finishedWork: FiberNode) {
 	}
 
 	if ((flags & Update) !== NoFlags) {
-		// current 在这里是必须的：对比新旧 props 做属性 diff
-		// if (current !== null) {
-		// 	commitUpdate(
-		// 		finishedWork.stateNode,
-		// 		current.memoizedProps, // 旧 props
-		// 		finishedWork.memoizedProps // 新 props
-		// 	);
-		// }
+		commitUpdate(finishedWork);
 		finishedWork.flags &= ~Update;
 	}
 
 	if ((flags & Deletion) !== NoFlags) {
 		// current 在这里用于找到要移除的真实 DOM 和触发 cleanup
-		// if (current !== null) {
-		// 	commitDeletion(finishedWork, current);
-		// }
+		const deletions = finishedWork.deletions;
+		if (deletions !== null) {
+			deletions.forEach((deletion) => commitDeletion(deletion));
+		}
 		finishedWork.flags &= ~Deletion;
 	}
 }
+
+const commitDeletion = (fiber: FiberNode) => {
+	let rootHostComponent: FiberNode | null = null;
+
+	// 递归子树
+	commitNestedComponent(rootHostComponent!, (unMountFiber) => {
+		switch (unMountFiber.tag) {
+			case HostComponent:
+				if (rootHostComponent === null) {
+					rootHostComponent = unMountFiber;
+				}
+				// 解绑ref
+				return;
+			case HostText:
+				if (rootHostComponent === null) {
+					rootHostComponent = unMountFiber;
+				}
+				return;
+			case FunctionComponent:
+				// TODO useEffect unmount
+				return;
+			default:
+				if (__DEV__) {
+					console.warn('未实现的 unmount 类型:', unMountFiber.tag);
+				}
+		}
+	});
+
+	// 移除rootHostComponent的DOM
+	if (rootHostComponent !== null) {
+		const hostParent = getHostParentContainer(rootHostComponent);
+
+		if (hostParent !== null) {
+			removeChild(rootHostComponent, hostParent);
+		}
+	}
+
+	fiber.return = null;
+	fiber.child = null;
+};
+
+const commitNestedComponent = (root: FiberNode, onCommitUnmount: (fiber: FiberNode) => void) => {
+	let node = root;
+	while (true) {
+		onCommitUnmount(node);
+
+		if (node.child !== null) {
+			node.child.return = node;
+			node = node.child;
+			continue;
+		}
+		if (node === root) {
+			return;
+		}
+		while (node.sibling === null) {
+			if (node.return === null || node.return === root) {
+				return;
+			}
+			// 向上归
+			node = node.return;
+		}
+
+		node.sibling.return = node.return;
+		node = node.sibling;
+	}
+};
 
 const commitPlacement = (fiber: FiberNode) => {
 	if (__DEV__) {

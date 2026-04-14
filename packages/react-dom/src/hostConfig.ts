@@ -1,3 +1,6 @@
+import { FiberNode } from 'react-reconciler/src/fiber';
+import { HostComponent, HostText } from 'react-reconciler/src/workTags';
+
 export type Container = Element;
 export type Instance = Element;
 export type TextInstance = Text;
@@ -47,3 +50,40 @@ export const createTextInstance = (text: string) => {
 };
 
 export const appendChildToContainer = appendInitialChild; // 将子节点添加到容器中，复用appendInitialChild函数
+
+export const commitUpdate = (fiber: FiberNode) => {
+	switch (fiber.tag) {
+		case HostComponent:
+			break;
+		case HostText:
+			const text = fiber.memoizedProps.content;
+			return commitTextUpdate(fiber.stateNode, text);
+		default:
+			if (__DEV__) {
+				console.warn('未实现的Update类型:', fiber.tag);
+			}
+			break;
+	}
+};
+
+export const commitTextUpdate = (textInstance: TextInstance, newText: string) => {
+	textInstance.textContent = newText;
+};
+
+export const removeChild = (child: Instance | TextInstance, parent: Instance | Container) => {
+	parent.removeChild(child);
+};
+
+export const commitDeletion = (fiber: FiberNode) => {
+	switch (fiber.tag) {
+		case HostComponent:
+			break;
+		case HostText:
+			break;
+		default:
+			if (__DEV__) {
+				console.warn('未实现的Deletion类型:', fiber.tag);
+			}
+			break;
+	}
+};
