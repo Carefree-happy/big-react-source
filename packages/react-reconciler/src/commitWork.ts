@@ -39,21 +39,21 @@ function commitMutationEffectsOnFiber(finishedWork: FiberNode) {
 	}
 }
 
-const commitDeletion = (fiber: FiberNode) => {
-	let rootHostComponent: FiberNode | null = null;
+const commitDeletion = (childToDelete: FiberNode) => {
+	let rootHostNode: FiberNode | null = null;
 
 	// 递归子树
-	commitNestedComponent(rootHostComponent!, (unMountFiber) => {
+	commitNestedComponent(childToDelete, (unMountFiber) => {
 		switch (unMountFiber.tag) {
 			case HostComponent:
-				if (rootHostComponent === null) {
-					rootHostComponent = unMountFiber;
+				if (rootHostNode === null) {
+					rootHostNode = unMountFiber;
 				}
 				// 解绑ref
 				return;
 			case HostText:
-				if (rootHostComponent === null) {
-					rootHostComponent = unMountFiber;
+				if (rootHostNode === null) {
+					rootHostNode = unMountFiber;
 				}
 				return;
 			case FunctionComponent:
@@ -66,17 +66,17 @@ const commitDeletion = (fiber: FiberNode) => {
 		}
 	});
 
-	// 移除rootHostComponent的DOM
-	if (rootHostComponent !== null) {
-		const hostParent = getHostParentContainer(rootHostComponent);
+	// rootHostNode 是要被移除的 DOM 节点对应的 Fiber
+	if (rootHostNode !== null) {
+		const hostParent = getHostParentContainer(rootHostNode);
 
 		if (hostParent !== null) {
-			removeChild(rootHostComponent, hostParent);
+			removeChild(rootHostNode, hostParent);
 		}
 	}
 
-	fiber.return = null;
-	fiber.child = null;
+	childToDelete.return = null;
+	childToDelete.child = null;
 };
 
 const commitNestedComponent = (root: FiberNode, onCommitUnmount: (fiber: FiberNode) => void) => {
