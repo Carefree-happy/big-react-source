@@ -71,7 +71,7 @@ const commitDeletion = (childToDelete: FiberNode) => {
 		const hostParent = getHostParentContainer(rootHostNode);
 
 		if (hostParent !== null) {
-			removeChild(rootHostNode, hostParent);
+			removeChild((rootHostNode as FiberNode).stateNode, hostParent);
 		}
 	}
 

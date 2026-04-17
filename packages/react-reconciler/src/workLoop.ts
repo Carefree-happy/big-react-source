@@ -63,7 +63,7 @@ function commitRoot(rootFiber: FiberRootNode) {
 	}
 
 	if (__DEV__) {
-		console.log('Committing root with finished work:', finishedWork);
+		console.log('commit阶段开始:', finishedWork);
 	}
 
 	rootFiber.finishedWork = null; // 清除 finishedWork 引用，准备下一次更新
