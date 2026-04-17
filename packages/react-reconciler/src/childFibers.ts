@@ -24,7 +24,7 @@ function ChildReconciler(shouldTrackEffects: boolean) {
 			// update
 			if (currentFiber.key === key) {
 				// key 相同，且类型也相同
-				if (newChild.type === REACT_ELEMENT_TYPE) {
+				if (newChild.$$typeof === REACT_ELEMENT_TYPE) {
 					if (currentFiber.type === newChild.type) {
 						// type 相同，且key也相同
 						const existing = useFiber(currentFiber, newChild.props);

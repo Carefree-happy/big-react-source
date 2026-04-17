@@ -38,7 +38,10 @@ export function renderWithHooks(workingInProgress: FiberNode) {
 	const props = workingInProgress.props;
 	const children = Component(props);
 
+	// 重置操作
 	currentlyRenderingFiber = null;
+	workingInProgressHook = null;
+	currentHook = null;
 	return children;
 }
 
