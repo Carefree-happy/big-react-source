@@ -87,7 +87,7 @@ function updateState<State>(): [State, Dispatch<State>] {
 
 	if (pending !== null) {
 		// 有更新，需要处理
-		const { memoizedState } = processUpdateQueue(hook.memoizedState, pending);
+		const memoizedState = processUpdateQueue(hook.memoizedState, pending);
 		hook.memoizedState = memoizedState;
 	}
 

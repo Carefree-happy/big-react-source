@@ -13,7 +13,7 @@ function ChildReconciler(shouldTrackEffects: boolean) {
 		const deletion = returnFiber.deletions;
 		if (deletion === null) {
 			returnFiber.deletions = [childToDelete];
-			returnFiber.flags != Deletion;
+			returnFiber.flags |= Deletion;
 		} else {
 			deletion.push(childToDelete);
 		}
